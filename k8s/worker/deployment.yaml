@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: assessment
+spec:
+  replicas: 6  # Match the API scaling for a balanced pipeline
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+      - name: worker
+        image: assessment/worker:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: REDIS_HOST
+          value: "redis.assessment.svc.cluster.local"
+        - name: MONGO_URL
+          value: "mongodb://mongo.assessment.svc.cluster.local:27017"
+        resources:
+          requests:
+            cpu: "200m"  # Lowered request to fit more pods per node
+            memory: "128Mi"
+          limits:
+            cpu: "500m"  # Still allows bursting to clear the queue
+            memory: "256Mi"
+
